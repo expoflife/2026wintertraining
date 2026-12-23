@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#143d59">
+<title>2026 Winter Training: The Believers (2)</title>
+<meta name="description" content="Schedule and study questions · Horario y preguntas de estudio · 时间表与研读问题">
+<meta property="og:title" content="2026 Winter Training: The Believers (2)">
+<meta property="og:description" content="Schedule and study questions · Horario y preguntas de estudio · 时间表与研读问题">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23143d59'/%3E%3Ctext x='16' y='23' font-family='Arial' font-weight='700' font-size='18' fill='%23ffc857' text-anchor='middle'%3E12%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section id="gate" hidden>
+  <p class="gate-title">2026 Winter Training</p>
+  <div class="gate-list">
+    <button data-lang="en" lang="en">English</button>
+    <button data-lang="es" lang="es">Español</button>
+    <button data-lang="zh" lang="zh-Hans">简体中文</button>
+  </div>
+</section>
+
+<div id="site" hidden>
+  <header class="bar">
+    <nav>
+      <a href="#schedule" data-t="schedule"></a>
+      <a href="#questions" data-t="questions"></a>
+    </nav>
+    <button id="change"></button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p data-t="training"></p>
+      <h1 data-t="subject"></h1>
+      <div class="zoom">
+        <a id="join" class="join" target="_blank" rel="noopener noreferrer" data-t="join"></a>
+        <dl>
+          <div><dt data-t="zoomId"></dt><dd id="zid"></dd><dd><button class="copy" data-copy="id"></button></dd></div>
+          <div><dt data-t="password"></dt><dd id="zpw"></dd><dd><button class="copy" data-copy="password"></button></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="schedule" class="block">
+      <h2 data-t="schedule"></h2>
+      <div id="days"></div>
+    </section>
+
+    <section id="questions" class="block">
+      <h2 data-t="questions"></h2>
+      <p class="hint" data-t="pick"></p>
+      <div id="grid" class="grid"></div>
+      <article id="msg" tabindex="-1" aria-live="polite"></article>
+    </section>
+  </main>
+  <footer data-t="copyright"></footer>
+</div>
+
+<script src="content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
