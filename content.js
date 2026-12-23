@@ -17,6 +17,7 @@ const ZOOM = {
    date   "YYYY-MM-DD"
    start  24-hour time, e.g. "19:30" for 7:30 PM
    end    optional
+   place  "zoom" or "hall"
    msg    optional message number, 1-12 (links to its questions)
    title  optional, for anything that isn't just a message
    langs  optional: only show this meeting to these languages.
@@ -27,7 +28,31 @@ const ZOOM = {
    // { date: "2026-12-28", start: "18:30", end: "19:15", msg: 1, langs: ["es"],
    //   title: { en: "Study session", es: "Sesión de estudio", zh: "研读聚会" } },
 */
+const PRAYER = { en: "Prayer meeting", es: "Reunión de oración", zh: "祷告聚会" };
+const OPEN = { en: "Open meeting", es: "Reunión abierta", zh: "开放聚会" };
+const FEAST = { en: "Love feast and open meeting", es: "Fiesta de amor y reunión abierta", zh: "爱筵与开放聚会" };
+
 const SCHEDULE = [
+  { date: "2026-12-22", start: "19:00", end: "19:30", place: "zoom", title: PRAYER },
+  { date: "2026-12-22", start: "19:30", end: "21:30", place: "zoom", msg: 1 },
+
+  { date: "2026-12-25", start: "10:00", end: "12:00", place: "hall", msg: 2 },
+  { date: "2026-12-25", start: "13:00", end: "15:00", place: "hall", msg: 3 },
+
+  { date: "2026-12-26", start: "10:00", end: "12:00", place: "hall", msg: 4 },
+  { date: "2026-12-26", start: "13:00", end: "15:00", place: "hall", msg: 5 },
+
+  { date: "2026-12-27", start: "10:00", end: "12:00", place: "hall", msg: 6, title: OPEN },
+  { date: "2026-12-27", start: "13:00", end: "15:00", place: "hall", msg: 7 },
+
+  { date: "2026-12-29", start: "19:00", end: "19:30", place: "zoom", title: PRAYER },
+  { date: "2026-12-29", start: "19:30", end: "21:30", place: "zoom", msg: 8 },
+
+  { date: "2027-01-01", start: "10:00", end: "12:00", place: "hall", msg: 9 },
+  { date: "2027-01-01", start: "19:00", end: "21:00", place: "hall", msg: 10, title: FEAST },
+
+  { date: "2027-01-02", start: "10:00", end: "12:00", place: "hall", msg: 11 },
+  { date: "2027-01-02", start: "13:00", end: "15:00", place: "hall", msg: 12 },
 ];
 
 /* ---------- STUDY QUESTIONS ----------

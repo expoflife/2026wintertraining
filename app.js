@@ -8,18 +8,21 @@ const T = {
   en: { training: "2026 Winter Training", subject: "The Believers (2)", schedule: "Schedule", questions: "Study questions",
     join: "Join on Zoom", zoomId: "Meeting ID", password: "Password", copy: "Copy", copied: "Copied",
     pick: "Choose a message.", soon: "soon", today: "Today", zone: "All times are Pacific Time.",
+    zoom: "On Zoom", hall: "Meeting hall",
     noSchedule: "The schedule will be posted here soon.", change: "Change language",
     missing: "The questions for this message are not posted in English yet. Read them in:",
     message: n => `Message ${n}`, copyright: "Study questions © 2026 Living Stream Ministry" },
   es: { training: "Entrenamiento de invierno 2026", subject: "Los creyentes (2)", schedule: "Horario", questions: "Preguntas de estudio",
     join: "Entrar a Zoom", zoomId: "ID de reunión", password: "Contraseña", copy: "Copiar", copied: "Copiado",
     pick: "Elija un mensaje.", soon: "pronto", today: "Hoy", zone: "Todas las horas son del Pacífico.",
+    zoom: "Por Zoom", hall: "Local de reunión",
     noSchedule: "El horario se publicará aquí pronto.", change: "Cambiar idioma",
     missing: "Las preguntas de este mensaje aún no están en español. Puede leerlas en:",
     message: n => `Mensaje ${n}`, copyright: "Preguntas de estudio © 2026 Living Stream Ministry" },
   zh: { training: "2026冬季训练", subject: "信徒（二）", schedule: "时间表", questions: "研读问题",
     join: "进入 Zoom", zoomId: "会议号", password: "密码", copy: "复制", copied: "已复制",
     pick: "请选择信息。", soon: "即将提供", today: "今天", zone: "所有时间均为太平洋时间。",
+    zoom: "Zoom 线上", hall: "会所",
     noSchedule: "时间表即将在此公布。", change: "更改语言",
     missing: "本篇的中文研读问题尚未提供，可先阅读：",
     message: n => `第${HAN[n]}篇信息`, copyright: "研读问题 © 2026 Living Stream Ministry" }
@@ -64,6 +67,14 @@ function drawSchedule() {
     name = name[0].toUpperCase() + name.slice(1);
     const h = el("h3", {}, name);
     if (isToday) h.append(el("span", { textContent: t.today }));
+    const places = [...new Set(list.filter(x => x.date === date && x.place).map(x => x.place))];
+    const where = el("p", { className: "where" });
+    places.forEach((p, i) => {
+      if (i) where.append(" · ");
+      where.append(p === "zoom"
+        ? el("a", { href: ZOOM.link, target: "_blank", rel: "noopener noreferrer", textContent: t.zoom })
+        : t[p]);
+    });
     const ul = el("ul");
     for (const s of list.filter(x => x.date === date)) {
       const past = date < now.date || (isToday && (s.end || s.start) < now.time);
@@ -75,7 +86,7 @@ function drawSchedule() {
       ul.append(el("li", { className: past ? "past" : "" },
         el("time", { textContent: clock(date, s.start) + (s.end ? ` – ${clock(date, s.end)}` : "") }), what));
     }
-    out.push(el("div", { className: "day" + (isToday ? " today" : "") }, h, ul));
+    out.push(el("div", { className: "day" + (isToday ? " today" : "") }, h, where, ul));
   }
   box.replaceChildren(...out);
 }
