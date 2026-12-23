@@ -15,3 +15,4 @@ After a minute or two it is live at https://expoflife.github.io/2026wintertraini
 ## Handy links
 - `?lang=en`, `?lang=es` or `?lang=zh` opens straight in that language
 - `#m2` opens straight to Message 2 (for example `?lang=zh#m2`)
+- `schedule.html` is the full schedule. The home page shows today's meetings, or the next training day.

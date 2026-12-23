@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -29,8 +29,8 @@
 <div id="site" hidden>
   <header class="bar">
     <nav>
-      <a href="#schedule" data-t="schedule"></a>
-      <a href="#questions" data-t="questions"></a>
+      <a href="schedule.html" data-page="schedule.html" data-t="fullSchedule"></a>
+      <a href="#questions" data-t="navQuestions"></a>
     </nav>
     <button id="change"></button>
   </header>
@@ -48,9 +48,9 @@
       </div>
     </section>
 
-    <section id="schedule" class="block">
-      <h2 data-t="schedule"></h2>
-      <div id="days"></div>
+    <section id="today" class="block">
+      <h2 id="today-title"></h2>
+      <div id="today-box"></div>
     </section>
 
     <section id="questions" class="block">
@@ -63,7 +63,7 @@
   <footer data-t="copyright"></footer>
 </div>
 
-<script src="content.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="content.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
