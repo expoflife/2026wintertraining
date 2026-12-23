@@ -7,7 +7,10 @@ Settings → Pages → Source: "Deploy from a branch" → Branch: `main`, folder
 After a minute or two it is live at https://expoflife.github.io/2026wintertraining/
 
 ## Update it
-Edit `content.js` only. It holds the Zoom details, the schedule and the questions, with instructions inside.
+- **Zoom or schedule:** edit `content.js` (instructions are inside).
+- **Study questions:** upload the PDF to the `pdfs` folder, named `m3-en.pdf`, `m3-es.pdf` or `m3-zh.pdf` (message number, then language). Then add a line such as `3: ["en", "es", "zh"],` under QUESTIONS in `content.js`.
+
+`pdfjs/` is Mozilla's PDF viewer library. Leave it as is.
 
 ## Handy links
 - `?lang=en`, `?lang=es` or `?lang=zh` opens straight in that language

@@ -55,42 +55,13 @@ const SCHEDULE = [
   { date: "2027-01-02", start: "13:00", end: "15:00", place: "hall", msg: 12 },
 ];
 
-/* ---------- STUDY QUESTIONS ----------
-   To add a message, copy a block, change the number, paste the
-   questions. Each question goes in "quotes" with a comma after.
-   A language you leave out shows "not posted yet".            */
+/* ---------- STUDY QUESTIONS (PDFs) ----------
+   1. Upload the PDF to the "pdfs" folder, named like this:
+        m3-en.pdf   m3-es.pdf   m3-zh.pdf
+   2. List its languages below, for example:
+        3: ["en", "es", "zh"],
+   A language you leave out shows "not posted yet".           */
 const QUESTIONS = {
-  1: {
-    en: [
-      "Explain how God’s history is the believers’ history based on the content of God’s eternal economy as a romance, wherein the single “bachelor” God becomes the incorporated “married” God.",
-      "Explain how the believers are destined to be blessed through God’s foreknowing, choosing, and predestinating them in Christ in eternity past according to His good pleasure unto the divine sonship and glory.",
-      "Explain how a believer’s responsibility is to finish the course God predetermined for him as a marked-out one, by carrying out the divine history in the human history according to the measure of God’s rule."
-    ],
-    es: [
-      "Explique cómo la historia de Dios es la historia de los creyentes basándose en el contenido de la economía eterna de Dios, que es un romance en que el Dios singular y “soltero” llega a ser el Dios incorporado y “casado”.",
-      "Explique cómo los creyentes están destinados a ser bendecidos mediante el hecho de que Dios los conoció de antemano, los escogió y los predestinó en Cristo en la eternidad pasada conforme a Su beneplácito para la filiación y gloria divinas.",
-      "Explique cómo la responsabilidad de un creyente consiste en acabar la carrera que Dios predeterminó para él, por ser alguien quien fue marcado, al llevar a cabo la historia divina en la historia humana conforme a la medida de la regla de Dios."
-    ],
-    zh: [
-      "请基于神永远经纶的内容作为一部罗曼史—在其中单个的“单身的”神成为合并之“已婚的”神—说明神的历史如何就是信徒的历史。",
-      "请说明神如何借着在已过的永远里，照着祂的喜悦，在基督里预知、拣选、并预定了信徒，命定他们要得祝福，为使他们得着神圣的儿子名分和荣耀。",
-      "请说明信徒的责任是要如何照着神尺度的度量，在属人的历史里执行神圣的历史，而完成神为他这标出之人所预定的路程。"
-    ]
-  },
-  2: {
-    en: [
-      "What is the basic thought of the book of Romans?",
-      "How is God progressively revealed throughout the book of Romans, and how is this related to the basic thought of the book of Romans?",
-      "Explain the significance of God being revealed in Romans as the God in sanctification and how this relates to both the matter of our organic salvation and the basic thought of the book of Romans.",
-      "Share something regarding the significance of Romans revealing God in the Body life and God in the church life.",
-      "Give a brief testimony of your appreciation of being a vessel of mercy."
-    ],
-    zh: [
-      "罗马书的基本思想是什么？",
-      "在整卷罗马书中，神如何以进展的方式启示出来？这进展的启示如何与罗马书的基本思想有关？",
-      "罗马书启示神是在圣别里的神，请说明其意义，并说明这如何与我们生机的救恩以及罗马书的基本思想相关？",
-      "罗马书启示在身体生活里的神和在召会生活里的神，请就着其意义有一些分享。",
-      "请简短见证你对自己是蒙怜悯的器皿的珍赏。"
-    ]
-  }
+  1: ["en", "es", "zh"],
+  2: ["en", "zh"],
 };

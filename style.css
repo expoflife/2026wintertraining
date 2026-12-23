@@ -80,10 +80,13 @@ h2{font-size:1.9rem;line-height:1.2;letter-spacing:-.01em}
 #msg{margin-top:28px;scroll-margin-top:76px}
 #msg:focus{outline:none;box-shadow:none}
 #msg h3{font-size:1.5rem;line-height:1.3}
-#msg ol{list-style:none;margin:12px 0 0;padding:0}
-#msg li{display:grid;grid-template-columns:2.2rem 1fr;padding:18px 0;border-top:1px solid var(--line);font-size:1.2rem;line-height:1.6}
-#msg li b{color:var(--deep-2)}
-:lang(zh-Hans) #msg li{line-height:1.8}
+.open{display:inline-flex;align-items:center;min-height:48px;margin-top:14px;padding:0 20px;border-radius:10px;background:var(--deep);color:#fff;font-weight:500;text-decoration:none}
+.open:hover{background:var(--deep-2)}
+.pages{margin-top:14px;min-height:200px}
+.pages a{display:block}
+.pages a+a{margin-top:12px}
+.pages canvas{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px}
+@media(max-width:792px){.pages{margin-inline:-8px}}
 .others{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .others button{min-height:48px;padding:0 18px;border:1px solid var(--deep-2);border-radius:10px;background:var(--card);color:var(--deep);font-weight:500}
 .others button:hover{background:#dfebf3}

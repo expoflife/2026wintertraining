@@ -7,6 +7,7 @@ const HAN = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", 
 const T = {
   en: { training: "2026 Winter Training", subject: "The Believers (2)", schedule: "Schedule", questions: "Study questions",
     join: "Join on Zoom", zoomId: "Meeting ID", password: "Password", copy: "Copy", copied: "Copied",
+    openPdf: "Open PDF", loading: "Loading…", failed: "The PDF could not be shown here. Use the button above.",
     pick: "Choose a message.", soon: "soon", today: "Today", zone: "All times are Pacific Time.",
     zoom: "On Zoom", hall: "Meeting hall",
     noSchedule: "The schedule will be posted here soon.", change: "Change language",
@@ -14,6 +15,7 @@ const T = {
     message: n => `Message ${n}`, copyright: "Study questions © 2026 Living Stream Ministry" },
   es: { training: "Entrenamiento de invierno 2026", subject: "Los creyentes (2)", schedule: "Horario", questions: "Preguntas de estudio",
     join: "Entrar a Zoom", zoomId: "ID de reunión", password: "Contraseña", copy: "Copiar", copied: "Copiado",
+    openPdf: "Abrir PDF", loading: "Cargando…", failed: "No se pudo mostrar el PDF aquí. Use el botón de arriba.",
     pick: "Elija un mensaje.", soon: "pronto", today: "Hoy", zone: "Todas las horas son del Pacífico.",
     zoom: "Por Zoom", hall: "Local de reunión",
     noSchedule: "El horario se publicará aquí pronto.", change: "Cambiar idioma",
@@ -21,6 +23,7 @@ const T = {
     message: n => `Mensaje ${n}`, copyright: "Preguntas de estudio © 2026 Living Stream Ministry" },
   zh: { training: "2026冬季训练", subject: "信徒（二）", schedule: "时间表", questions: "研读问题",
     join: "进入 Zoom", zoomId: "会议号", password: "密码", copy: "复制", copied: "已复制",
+    openPdf: "打开 PDF", loading: "加载中…", failed: "无法在此显示 PDF，请使用上方按钮。",
     pick: "请选择信息。", soon: "即将提供", today: "今天", zone: "所有时间均为太平洋时间。",
     zoom: "Zoom 线上", hall: "会所",
     noSchedule: "时间表即将在此公布。", change: "更改语言",
@@ -41,7 +44,7 @@ function el(tag, props = {}, ...kids) {
 
 let lang = null;
 let current = null;
-const has = (n, l) => Boolean(QUESTIONS[n] && QUESTIONS[n][l] && QUESTIONS[n][l].length);
+const has = (n, l) => Boolean(QUESTIONS[n] && QUESTIONS[n].includes(l));
 const posted = n => Object.keys(NAMES).some(l => has(n, l));
 
 /* ---- schedule ---- */
@@ -64,6 +67,7 @@ function drawSchedule() {
   for (const date of [...new Set(list.map(s => s.date))]) {
     const isToday = date === now.date;
     let name = new Intl.DateTimeFormat(LOCALE[lang], { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(asDate(date));
+    name = name.replace(/^Sunday/, "Lord’s Day").replace(/^domingo/i, "Día del Señor").replace("星期日", "主日");
     name = name[0].toUpperCase() + name.slice(1);
     const h = el("h3", {}, name);
     if (isToday) h.append(el("span", { textContent: t.today }));
@@ -107,6 +111,59 @@ function drawGrid() {
     return b;
   }));
 }
+/* Draws the PDF on the page itself, since many phones can't embed one.
+   Empty margins are trimmed so the words come out as large as possible. */
+let drawing = 0, pdfjs = null;
+async function showPdf(url, pages, id, label) {
+  try {
+    pdfjs = pdfjs || await import("./pdfjs/pdf.min.mjs");
+    pdfjs.GlobalWorkerOptions.workerSrc = "pdfjs/pdf.worker.min.mjs";
+    const pdf = await pdfjs.getDocument({ url, cMapUrl: "pdfjs/cmaps/", cMapPacked: true, standardFontDataUrl: "pdfjs/standard_fonts/", isEvalSupported: false, disableFontFace: true }).promise;
+    const out = [];
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const small = page.getViewport({ scale: 1 });
+      const probe = el("canvas", { width: Math.ceil(small.width), height: Math.ceil(small.height) });
+      const pctx = probe.getContext("2d", { willReadFrequently: true });
+      await page.render({ canvasContext: pctx, viewport: small }).promise;
+      const { data, width: w, height: h } = pctx.getImageData(0, 0, probe.width, probe.height);
+      const inked = new Set();
+      let x0 = w, y0 = h, x1 = -1, y1 = -1;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const k = (y * w + x) * 4;
+        if (data[k] + data[k + 1] + data[k + 2] < 690) {
+          if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; inked.add(y);
+        }
+      }
+      if (x1 < 0) continue;
+      x0 = Math.max(0, x0 - 8); y0 = Math.max(0, y0 - 10); x1 = Math.min(w, x1 + 9); y1 = Math.min(h, y1 + 11);
+      const scale = (pages.clientWidth - 2) * Math.max(2, Math.ceil(devicePixelRatio || 1)) / (x1 - x0);
+      const full = el("canvas", { width: Math.round((x1 - x0) * scale), height: Math.round((y1 - y0) * scale) });
+      await page.render({ canvasContext: full.getContext("2d"), viewport: page.getViewport({ scale, offsetX: -x0 * scale, offsetY: -y0 * scale }) }).promise;
+      /* close up any large blank band, such as the one above the copyright line */
+      const bands = [];
+      let from = y0, last = y0;
+      for (let y = y0; y <= y1; y++) if (inked.has(y)) {
+        if (y - last > 60) { bands.push([from, last + 12]); from = y - 12; }
+        last = y;
+      }
+      bands.push([from, y1]);
+      const px = bands.map(([p, q]) => [Math.round((p - y0) * scale), Math.round((q - p) * scale)]);
+      const canvas = el("canvas", { width: full.width, height: px.reduce((s, b) => s + b[1], 0) });
+      const cctx = canvas.getContext("2d");
+      cctx.fillStyle = "#fff"; cctx.fillRect(0, 0, canvas.width, canvas.height);
+      let top = 0;
+      for (const [y, hh] of px) { cctx.drawImage(full, 0, y, full.width, hh, 0, top, full.width, hh); top += hh; }
+      canvas.setAttribute("role", "img");
+      canvas.setAttribute("aria-label", label);
+      out.push(el("a", { href: url, target: "_blank", rel: "noopener" }, canvas));
+    }
+    if (id === drawing) pages.replaceChildren(...out);
+  } catch (e) {
+    console.error(e);
+    if (id === drawing) pages.replaceChildren(el("p", { className: "hint", textContent: T[lang].failed }));
+  }
+}
 function drawMessage(readIn = lang) {
   const t = T[lang], box = $("#msg");
   if (!current) { box.replaceChildren(); return; }
@@ -117,11 +174,12 @@ function drawMessage(readIn = lang) {
       row.append(el("button", { type: "button", textContent: NAMES[l], lang: HTML_LANG[l], onclick: () => drawMessage(l) }));
     kids.push(el("p", { textContent: t.missing }), row);
   }
+  drawing++;
   if (has(current, readIn)) {
-    const ol = el("ol", { lang: HTML_LANG[readIn] });
-    QUESTIONS[current][readIn].forEach((q, i) =>
-      ol.append(el("li", {}, el("b", { textContent: readIn === "zh" ? HAN[i + 1] : i + 1 }), el("span", { textContent: q }))));
-    kids.push(ol);
+    const url = `pdfs/m${current}-${readIn}.pdf`;
+    const pages = el("div", { className: "pages" }, el("p", { className: "hint", textContent: t.loading }));
+    kids.push(el("a", { className: "open", href: url, target: "_blank", rel: "noopener", textContent: t.openPdf }), pages);
+    showPdf(url, pages, drawing, `${t.message(current)}, ${t.questions}`);
   }
   box.replaceChildren(...kids);
 }
