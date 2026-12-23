@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 
@@ -39,7 +39,11 @@
   <main>
     <section class="hero">
       <h1 data-t="subject"></h1>
-      <div class="zoom">
+      <div id="hall" class="hall" hidden>
+        <p id="hall-day"></p>
+        <p data-t="hallNote"></p>
+      </div>
+      <div id="zoom" class="zoom" hidden>
         <a id="join" class="join" target="_blank" rel="noopener noreferrer" data-t="join"></a>
         <dl>
           <div><dt data-t="zoomId"></dt><dd id="zid"></dd><dd><button class="copy" data-copy="id"></button></dd></div>
@@ -63,7 +67,7 @@
   <footer data-t="copyright"></footer>
 </div>
 
-<script src="content.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="content.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

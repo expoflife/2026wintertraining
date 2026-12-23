@@ -49,6 +49,9 @@ dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
 .copy:hover{text-decoration:underline;text-underline-offset:4px}
 @media(min-width:700px){.zoom{grid-template-columns:260px 1fr;gap:40px;align-items:center}}
 
+.hall{padding-top:16px;border-top:1px solid #ffffff38}
+.hall p:last-child{font-size:1.35rem;font-weight:700;line-height:1.35;color:var(--sun);text-wrap:balance}
+
 /* sections */
 .block{max-width:792px;margin:0 auto;padding:44px 16px 0}
 h2{font-size:1.9rem;line-height:1.2;letter-spacing:-.01em}

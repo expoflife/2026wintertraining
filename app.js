@@ -10,7 +10,7 @@ const T = {
     openPdf: "Open PDF", loading: "Loading…", failed: "The PDF could not be shown here. Use the button above.",
     pick: "Choose a message.", soon: "soon", today: "Today", zone: "All times are Pacific Time.",
     fullSchedule: "Full Schedule", home: "Home", navQuestions: "Study Questions", todays: "Today’s schedule", nextDay: "Next training day", finished: "The training has finished.",
-    zoom: "On Zoom", hall: "Meeting hall",
+    zoom: "On Zoom", hall: "Meeting Hall (In-Person)", hallNote: "Location is at the Meeting Hall (In-Person)",
     noSchedule: "The schedule will be posted here soon.", change: "Change language",
     missing: "The questions for this message are not posted in English yet. Read them in:",
     message: n => `Message ${n}`, copyright: "Study questions © 2026 Living Stream Ministry" },
@@ -19,7 +19,7 @@ const T = {
     openPdf: "Abrir PDF", loading: "Cargando…", failed: "No se pudo mostrar el PDF aquí. Use el botón de arriba.",
     pick: "Elija un mensaje.", soon: "pronto", today: "Hoy", zone: "Todas las horas son del Pacífico.",
     fullSchedule: "Horario completo", home: "Inicio", navQuestions: "Preguntas de estudio", todays: "Horario de hoy", nextDay: "Próximo día de entrenamiento", finished: "El entrenamiento ha terminado.",
-    zoom: "Por Zoom", hall: "Local de reunión",
+    zoom: "Por Zoom", hall: "Local de reunión (en persona)", hallNote: "La reunión es en el local de reunión (en persona)",
     noSchedule: "El horario se publicará aquí pronto.", change: "Cambiar idioma",
     missing: "Las preguntas de este mensaje aún no están en español. Puede leerlas en:",
     message: n => `Mensaje ${n}`, copyright: "Preguntas de estudio © 2026 Living Stream Ministry" },
@@ -28,7 +28,7 @@ const T = {
     openPdf: "打开 PDF", loading: "加载中…", failed: "无法在此显示 PDF，请使用上方按钮。",
     pick: "请选择信息。", soon: "即将提供", today: "今天", zone: "所有时间均为太平洋时间。",
     fullSchedule: "完整时间表", home: "首页", navQuestions: "研读问题", todays: "今日时间表", nextDay: "下一个训练日", finished: "本次训练已结束。",
-    zoom: "Zoom 线上", hall: "会所",
+    zoom: "Zoom 线上", hall: "会所（现场聚会）", hallNote: "聚会地点：会所（现场聚会）",
     noSchedule: "时间表即将在此公布。", change: "更改语言",
     missing: "本篇的中文研读问题尚未提供，可先阅读：",
     message: n => `第${HAN[n]}篇信息`, copyright: "研读问题 © 2026 Living Stream Ministry" }
@@ -63,13 +63,17 @@ const clock = (d, t) => new Intl.DateTimeFormat(LOCALE[lang], { hour: "numeric",
 const meetings = () => SCHEDULE.filter(s => !s.langs || s.langs.includes(lang))
   .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
 
-/* One day's card. Message names link to their study questions. */
-function dayCard(date, list, now, onHome) {
-  const t = T[lang], isToday = date === now.date;
+function dayName(date) {
   let name = new Intl.DateTimeFormat(LOCALE[lang], { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(asDate(date));
   name = name.replace(/^Sunday/, "Lord’s Day").replace(/^domingo/i, "Día del Señor").replace("星期日", "主日");
   name = name[0].toUpperCase() + name.slice(1);
-  const h = el("h3", {}, name);
+  return name;
+}
+
+/* One day's card. Message names link to their study questions. */
+function dayCard(date, list, now, onHome) {
+  const t = T[lang], isToday = date === now.date;
+  const h = el("h3", {}, dayName(date));
   if (isToday && !onHome) h.append(el("span", { textContent: t.today }));
   const sessions = list.filter(x => x.date === date);
   const where = el("p", { className: "where" });
@@ -125,6 +129,11 @@ function drawToday() {
   shownDate = now.date;
   const next = list.find(s => s.date >= now.date);
   $("#today-title").textContent = !next || next.date === now.date ? t.todays : t.nextDay;
+  /* Zoom details only when that day meets on Zoom; otherwise say it's in person */
+  const places = next ? list.filter(s => s.date === next.date).map(s => s.place) : [];
+  $("#zoom").hidden = !places.includes("zoom");
+  $("#hall").hidden = !places.includes("hall");
+  $("#hall-day").textContent = next ? dayName(next.date) : "";
   box.replaceChildren(next ? dayCard(next.date, list, now, true)
     : el("p", { className: "empty", textContent: list.length ? t.finished : t.noSchedule }));
 }
