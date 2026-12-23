@@ -9,7 +9,7 @@ const T = {
     join: "Join on Zoom", zoomId: "Meeting ID", password: "Password", copy: "Copy", copied: "Copied",
     openPdf: "Open PDF", loading: "Loading…", failed: "The PDF could not be shown here. Use the button above.",
     pick: "Choose a message.", soon: "soon", today: "Today", zone: "All times are Pacific Time.",
-    fullSchedule: "Full schedule", home: "Home", navQuestions: "Questions", todays: "Today’s schedule", nextDay: "Next training day", finished: "The training has finished.", notPosted: "Study questions are not posted yet.",
+    fullSchedule: "Full Schedule", home: "Home", navQuestions: "Study Questions", todays: "Today’s schedule", nextDay: "Next training day", finished: "The training has finished.",
     zoom: "On Zoom", hall: "Meeting hall",
     noSchedule: "The schedule will be posted here soon.", change: "Change language",
     missing: "The questions for this message are not posted in English yet. Read them in:",
@@ -18,7 +18,7 @@ const T = {
     join: "Entrar a Zoom", zoomId: "ID de reunión", password: "Contraseña", copy: "Copiar", copied: "Copiado",
     openPdf: "Abrir PDF", loading: "Cargando…", failed: "No se pudo mostrar el PDF aquí. Use el botón de arriba.",
     pick: "Elija un mensaje.", soon: "pronto", today: "Hoy", zone: "Todas las horas son del Pacífico.",
-    fullSchedule: "Horario completo", home: "Inicio", navQuestions: "Preguntas", todays: "Horario de hoy", nextDay: "Próximo día de entrenamiento", finished: "El entrenamiento ha terminado.", notPosted: "Las preguntas de estudio aún no están publicadas.",
+    fullSchedule: "Horario completo", home: "Inicio", navQuestions: "Preguntas de estudio", todays: "Horario de hoy", nextDay: "Próximo día de entrenamiento", finished: "El entrenamiento ha terminado.",
     zoom: "Por Zoom", hall: "Local de reunión",
     noSchedule: "El horario se publicará aquí pronto.", change: "Cambiar idioma",
     missing: "Las preguntas de este mensaje aún no están en español. Puede leerlas en:",
@@ -27,7 +27,7 @@ const T = {
     join: "进入 Zoom", zoomId: "会议号", password: "密码", copy: "复制", copied: "已复制",
     openPdf: "打开 PDF", loading: "加载中…", failed: "无法在此显示 PDF，请使用上方按钮。",
     pick: "请选择信息。", soon: "即将提供", today: "今天", zone: "所有时间均为太平洋时间。",
-    fullSchedule: "完整时间表", home: "首页", navQuestions: "研读问题", todays: "今日时间表", nextDay: "下一个训练日", finished: "本次训练已结束。", notPosted: "研读问题尚未提供。",
+    fullSchedule: "完整时间表", home: "首页", navQuestions: "研读问题", todays: "今日时间表", nextDay: "下一个训练日", finished: "本次训练已结束。",
     zoom: "Zoom 线上", hall: "会所",
     noSchedule: "时间表即将在此公布。", change: "更改语言",
     missing: "本篇的中文研读问题尚未提供，可先阅读：",
@@ -63,14 +63,14 @@ const clock = (d, t) => new Intl.DateTimeFormat(LOCALE[lang], { hour: "numeric",
 const meetings = () => SCHEDULE.filter(s => !s.langs || s.langs.includes(lang))
   .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
 
-/* One day's card. On the home page each message carries its study questions. */
-function dayCard(date, list, now, withQuestions) {
+/* One day's card. Message names link to their study questions. */
+function dayCard(date, list, now, onHome) {
   const t = T[lang], isToday = date === now.date;
   let name = new Intl.DateTimeFormat(LOCALE[lang], { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(asDate(date));
   name = name.replace(/^Sunday/, "Lord’s Day").replace(/^domingo/i, "Día del Señor").replace("星期日", "主日");
   name = name[0].toUpperCase() + name.slice(1);
   const h = el("h3", {}, name);
-  if (isToday && !withQuestions) h.append(el("span", { textContent: t.today }));
+  if (isToday && !onHome) h.append(el("span", { textContent: t.today }));
   const sessions = list.filter(x => x.date === date);
   const where = el("p", { className: "where" });
   [...new Set(sessions.filter(x => x.place).map(x => x.place))].forEach((p, i) => {
@@ -81,16 +81,16 @@ function dayCard(date, list, now, withQuestions) {
   });
   const ul = el("ul");
   for (const s of sessions) {
-    const past = !withQuestions && (date < now.date || (isToday && (s.end || s.start) < now.time));
+    const past = (date < now.date || (isToday && (s.end || s.start) < now.time));
     const what = el("div");
     if (s.title) what.append(el("strong", { textContent: s.title[lang] || s.title.en }));
-    if (s.msg) what.append(!withQuestions && posted(s.msg)
-      ? el("a", { href: `./?lang=${lang}#m${s.msg}`, textContent: t.message(s.msg) })
-      : el(withQuestions ? "strong" : "span", { textContent: t.message(s.msg) }));
+    if (s.msg && posted(s.msg)) {
+      const link = el("a", { href: onHome ? `#m${s.msg}` : `./?lang=${lang}#m${s.msg}`, textContent: t.message(s.msg) });
+      if (onHome) link.onclick = e => { e.preventDefault(); history.replaceState(null, "", `#m${s.msg}`); openMessage(s.msg, true); };
+      what.append(link);
+    } else if (s.msg) what.append(el("span", { textContent: t.message(s.msg) }));
     const li = el("li", { className: past ? "past" : "" },
       el("time", { textContent: clock(date, s.start) + (s.end ? ` – ${clock(date, s.end)}` : "") }), what);
-    if (withQuestions && s.msg) li.append(posted(s.msg) ? questionBox(s.msg)
-      : el("p", { className: "hint wide", textContent: t.notPosted }));
     ul.append(li);
   }
   return el("div", { className: "day" + (isToday ? " today" : "") }, h, where, ul);
@@ -106,6 +106,16 @@ function drawSchedule() {
     ...[...new Set(list.map(s => s.date))].map(d => dayCard(d, list, now, false)));
 }
 
+/* The message to open under "All study questions": the one on now or coming
+   up next that day, or the day's last one once they are all over. */
+function featured() {
+  const now = pacificNow(), list = meetings(), next = list.find(s => s.date >= now.date);
+  if (!next) return null;
+  const day = list.filter(s => s.date === next.date && s.msg && posted(s.msg));
+  const pick = day.find(s => s.date > now.date || (s.end || s.start) > now.time) || day[day.length - 1];
+  return pick ? pick.msg : null;
+}
+
 /* home page: today, or the next training day if there is no meeting today */
 let shownDate = null;
 function drawToday() {
@@ -119,7 +129,7 @@ function drawToday() {
     : el("p", { className: "empty", textContent: list.length ? t.finished : t.noSchedule }));
 }
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && lang && shownDate && shownDate !== pacificNow().date) drawToday();
+  if (!document.hidden && lang && shownDate && shownDate !== pacificNow().date) { drawToday(); openMessage(featured() || current, false); }
 });
 
 /* ---- questions ---- */
@@ -246,12 +256,13 @@ function setLang(l) {
   $("#change").setAttribute("aria-label", `${NAMES[l]}. ${t.change}`);
   $("#gate").hidden = true;
   $("#site").hidden = false;
-  document.querySelectorAll("[data-page]").forEach(n => { n.href = `${n.dataset.page}?lang=${l}`; });
+  document.querySelectorAll("[data-page]").forEach(n => { n.href = `${n.dataset.page}?lang=${l}${n.dataset.hash || ""}`; });
   /* drop ?lang= from the address so a later language change sticks */
   if (location.search) history.replaceState(null, "", location.pathname + location.hash);
   drawSchedule();
   drawToday();
-  openMessage(fromHash() || current, Boolean(fromHash()));
+  openMessage(fromHash() || current || featured(), Boolean(fromHash()));
+  if (location.hash === "#questions" && $("#questions")) $("#questions").scrollIntoView();
 }
 function showGate() {
   $("#site").hidden = true;
@@ -259,7 +270,7 @@ function showGate() {
   scrollTo(0, 0);
 }
 
-document.querySelectorAll("#gate [data-lang]").forEach(b => { b.onclick = () => { setLang(b.dataset.lang); if (!fromHash()) scrollTo(0, 0); }; });
+document.querySelectorAll("#gate [data-lang]").forEach(b => { b.onclick = () => { setLang(b.dataset.lang); if (!location.hash) scrollTo(0, 0); }; });
 $("#change").onclick = showGate;
 if ($("#join")) {
   $("#join").href = ZOOM.link;
