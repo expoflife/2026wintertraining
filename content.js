@@ -64,4 +64,11 @@ const SCHEDULE = [
 const QUESTIONS = {
   1: ["en", "es", "zh"],
   2: ["en", "zh"],
+  3: ["en", "es", "zh"],
+  5: ["es", "zh"],
+  6: ["en", "es", "zh"],
+  7: ["en", "es", "zh"],
+  8: ["en", "es", "zh"],
+  9: ["en", "es", "zh"],
+  10: ["en", "es", "zh"],
 };
